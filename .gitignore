@@ -1,0 +1,37 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.userprefs
+
+## Publish
+**/publish/
+**/out/
+
+## Logs
+*.log
+
+## Secrets — never commit
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.json
+!appsettings.json
+.env
+.env.*
+
+## Temp / utility files
+query.sql
+*.sql.bak
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Claude / AI assistant files
+.claude/
+memory/
+
+## VS Code (optional — remove if you want to share settings)
+.vscode/

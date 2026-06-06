@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — EMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="spinner-border text-primary" style="width:3rem;height:3rem;"></div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-container"></div>
+
+  <div class="app-wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <a href="/dashboard.html" class="sidebar-brand">
+        <span class="brand-icon">👥</span>
+        <span>EMS Portal</span>
+      </a>
+      <nav class="sidebar-nav">
+        <a href="/dashboard.html" class="nav-link active" id="nav-dashboard">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <a href="/employees.html" class="nav-link" id="nav-employees">
+          <span class="nav-icon">👤</span> Employees
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info mb-2">
+          <div class="username" id="sidebar-username">—</div>
+          <div id="sidebar-role" class="badge bg-secondary mt-1">—</div>
+        </div>
+        <button class="btn btn-sm btn-outline-danger w-100 mt-1" id="logout-btn">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main-content">
+      <div class="topbar">
+        <h1 class="page-title">Dashboard</h1>
+        <span class="text-muted small" id="topbar-user"></span>
+      </div>
+
+      <div class="content-area">
+        <!-- Stat Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card stat-card h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <div class="stat-icon" style="background:#dbeafe;">
+                    <span>👥</span>
+                  </div>
+                  <span class="badge bg-light text-primary">All</span>
+                </div>
+                <div class="stat-number" id="total-count">—</div>
+                <div class="stat-label">Total Employees</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card stat-card h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <div class="stat-icon" style="background:#dcfce7;">
+                    <span>✅</span>
+                  </div>
+                  <span class="badge bg-light text-success">Active</span>
+                </div>
+                <div class="stat-number text-success" id="active-count">—</div>
+                <div class="stat-label">Active Employees</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card stat-card h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <div class="stat-icon" style="background:#fee2e2;">
+                    <span>❌</span>
+                  </div>
+                  <span class="badge bg-light text-danger">Inactive</span>
+                </div>
+                <div class="stat-number text-danger" id="inactive-count">—</div>
+                <div class="stat-label">Inactive Employees</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Department Breakdown -->
+        <div class="card table-card">
+          <div class="card-header d-flex align-items-center justify-content-between">
+            <h6 class="mb-0 fw-semibold">Employees by Department</h6>
+            <a href="/employees.html" class="btn btn-sm btn-primary">View All Employees</a>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Department</th>
+                    <th>Employee Count</th>
+                    <th>Share</th>
+                  </tr>
+                </thead>
+                <tbody id="dept-table-body">
+                  <tr><td colspan="3" class="text-center py-4 text-muted">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error('Not authenticated');
+
+    const user = getUser();
+    document.getElementById('sidebar-username').textContent = user.username || '—';
+    document.getElementById('sidebar-role').textContent = user.role || '—';
+    document.getElementById('topbar-user').textContent = `Welcome, ${user.username}`;
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      clearAuth();
+      window.location.href = '/index.html';
+    });
+
+    async function loadDashboard() {
+      setLoading(true);
+      try {
+        const res = await apiFetch('/dashboard');
+        if (!res || !res.ok) { showToast('Failed to load dashboard data.', 'danger'); return; }
+        const data = await res.json();
+
+        document.getElementById('total-count').textContent = data.totalEmployees;
+        document.getElementById('active-count').textContent = data.activeEmployees;
+        document.getElementById('inactive-count').textContent = data.inactiveEmployees;
+
+        const tbody = document.getElementById('dept-table-body');
+        if (!data.byDepartment || data.byDepartment.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-muted">No data yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = data.byDepartment.map(d => {
+          const pct = data.totalEmployees > 0 ? Math.round((d.count / data.totalEmployees) * 100) : 0;
+          return `<tr>
+            <td><span class="fw-medium">${d.department}</span></td>
+            <td>${d.count}</td>
+            <td style="min-width:150px">
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height:6px;">
+                  <div class="progress-bar bg-primary" style="width:${pct}%"></div>
+                </div>
+                <span class="small text-muted">${pct}%</span>
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+      } catch (e) {
+        showToast('Error loading dashboard.', 'danger');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

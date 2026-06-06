@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EMS — Login</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="text-center mb-4">
+        <div class="auth-logo mb-2">EMS</div>
+        <h5 class="text-muted fw-normal">Employee Management System</h5>
+      </div>
+
+      <div id="error-alert" class="alert alert-danger d-none" role="alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="mb-3">
+          <label for="username" class="form-label fw-semibold">Username</label>
+          <input type="text" id="username" class="form-control form-control-lg" placeholder="Enter username" required autocomplete="username">
+          <div class="invalid-feedback">Username is required.</div>
+        </div>
+        <div class="mb-4">
+          <label for="password" class="form-label fw-semibold">Password</label>
+          <div class="input-group">
+            <input type="password" id="password" class="form-control form-control-lg" placeholder="Enter password" required autocomplete="current-password">
+            <button type="button" class="btn btn-outline-secondary" id="toggle-pwd" tabindex="-1">👁</button>
+          </div>
+          <div class="invalid-feedback">Password is required.</div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-100" id="login-btn">
+          <span class="btn-text">Sign In</span>
+          <span class="spinner-border spinner-border-sm d-none ms-2" id="login-spinner"></span>
+        </button>
+      </form>
+
+      <div class="mt-4 p-3 rounded bg-light small text-muted">
+        <strong>Demo Credentials:</strong><br>
+        Admin: <code>admin</code> / <code>Admin@123</code><br>
+        User: <code>user</code> / <code>User@123</code>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    // Redirect if already logged in
+    if (isLoggedIn()) window.location.href = '/dashboard.html';
+
+    document.getElementById('toggle-pwd').addEventListener('click', () => {
+      const p = document.getElementById('password');
+      p.type = p.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!username || !password) {
+        form.classList.add('was-validated');
+        return;
+      }
+
+      const btn = document.getElementById('login-btn');
+      const spinner = document.getElementById('login-spinner');
+      btn.disabled = true;
+      spinner.classList.remove('d-none');
+      document.getElementById('error-alert').classList.add('d-none');
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          localStorage.setItem('ems_token', data.token);
+          localStorage.setItem('ems_user', JSON.stringify({ username: data.username, role: data.role }));
+          window.location.href = '/dashboard.html';
+        } else {
+          const err = await res.json();
+          const alert = document.getElementById('error-alert');
+          alert.textContent = err.message || 'Login failed.';
+          alert.classList.remove('d-none');
+        }
+      } catch {
+        const alert = document.getElementById('error-alert');
+        alert.textContent = 'Connection error. Please try again.';
+        alert.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add('d-none');
+      }
+    });
+  </script>
+</body>
+</html>
