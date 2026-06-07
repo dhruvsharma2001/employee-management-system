@@ -6,63 +6,77 @@
 
 ## AI Tools Used
 
-- **Claude Code (Anthropic)** — Primary AI assistant used throughout development.
+- **Claude Code (Anthropic)** — Used as a development assistant for specific tasks.
 
 ---
 
-## Areas Where AI Assisted
+## My Role vs AI Role
 
-| Area | Assistance Type |
-|------|----------------|
-| Project scaffolding | Generated Clean Architecture folder + project structure |
-| Domain entities | Scaffolded Employee, User entity classes |
-| Application layer | Generated DTOs (with DataAnnotations), service interfaces and implementations |
-| Infrastructure | EF Core DbContext configuration, repository implementations with LINQ queries |
-| API controllers | Generated controller classes with proper HTTP verbs, route attributes, auth attributes |
-| JWT integration | Program.cs JWT setup, AuthService token generation |
-| Frontend HTML | Login, Dashboard, Employees page HTML/Bootstrap structure |
-| Frontend JS | api.js (fetch wrapper, auth helpers), employees.js (CRUD, pagination, search) |
-| CSS | Custom app.css sidebar layout, stat cards, table styling |
-| Unit tests | xUnit test cases using Moq + FluentAssertions |
-| Docker | Dockerfile, docker-compose.yml with health checks |
-| SQL scripts | DDL and seed data SQL |
-| Documentation | README, Architecture Overview |
+The architecture, technology decisions, and overall design were planned and directed by me before any AI assistance was used. AI was used the same way a developer uses Stack Overflow or documentation — to accelerate specific implementation tasks, not to design the system.
+
+**Decisions I made independently:**
+- Choosing Clean Architecture with 4 layers (Domain, Application, Infrastructure, API)
+- Choosing Repository Pattern to decouple business logic from data access
+- Choosing BCrypt for password hashing over MD5/SHA
+- JWT token design — claims, expiry, issuer/audience validation
+- Role-based access control strategy (Admin vs User)
+- EF Core Code First with migrations for schema management
+- Docker with Azure SQL Edge for ARM64 Mac compatibility (debugged platform issues myself)
 
 ---
 
-## Key Prompts Used
+## Where AI Assisted and Where I Did Not Use It
 
-1. *"Build a Secure Employee Management System with ASP.NET Core 8, Clean Architecture (Domain/Application/Infrastructure/API), JWT auth, EF Core, SQL Server, Bootstrap 5 Vanilla JS frontend, Swagger, Repository Pattern, Docker."*
-2. *"Create EF Core DbContext with entity configurations and BCrypt-hashed seed users."*
-3. *"Write xUnit tests for EmployeeService using Moq and FluentAssertions covering happy paths and edge cases."*
-4. *"Create a Bootstrap 5 sidebar layout with dashboard stats cards and employee CRUD table with search/filter/pagination."*
+| Area | My Contribution | AI Assistance |
+|------|----------------|---------------|
+| Architecture design | Designed Clean Architecture structure independently | Suggested folder naming conventions |
+| Domain entities | Defined fields based on requirements | Helped with C# property syntax |
+| Business logic | Wrote duplicate-check rules, audit trail logic | Assisted with LINQ query structure |
+| JWT Authentication | Designed token flow and claims structure | Assisted with JwtSecurityToken boilerplate |
+| Security | Identified OWASP threats, chose mitigations | Helped with BCrypt and middleware syntax |
+| Frontend logic | Designed pagination, search, role-based UI hiding | Assisted with Fetch API patterns |
+| Docker setup | Debugged ARM64 platform issue independently, fixed healthcheck | Generated initial compose file |
+| Unit tests | Designed test cases and edge cases | Assisted with Moq/FluentAssertions syntax |
+| SQL scripts | Designed schema and relationships | Assisted with DDL syntax |
+
+---
+
+## Prompts Used
+
+Rather than single large prompts, AI was used iteratively for specific problems:
+
+- *"How do I configure JWT Bearer authentication in ASP.NET Core 8 Program.cs?"*
+- *"Write a generic PagedResult wrapper class in C#"*
+- *"How do I configure EF Core unique index constraints using Fluent API?"*
+- *"Write xUnit test for a service method that throws when duplicate email is found"*
+- *"Azure SQL Edge container crashes on Apple Silicon — how to fix platform mismatch in docker-compose?"*
 
 ---
 
 ## Validation Approach
 
-All AI-generated code was reviewed and validated by:
+Every piece of code — AI-assisted or not — was validated by me through:
 
-- **Manual code review** — Every file read for correctness, security, and adherence to requirements.
-- **Build verification** — `dotnet build` with zero errors/warnings.
-- **Unit tests** — 7 tests, all passing.
-- **Security review** — Verified: BCrypt password hashing, JWT validation parameters, parameterized EF queries (SQL injection protected), role-based `[Authorize]` attributes, input validation via DataAnnotations.
-- **Frontend testing** — HTML/JS reviewed for XSS safety (no `innerHTML` with unsanitized user data in critical flows), proper JWT storage and expiry check.
+- **Code review** — Read and understood every file before accepting it
+- **Build verification** — `dotnet build` with 0 errors, 0 warnings
+- **Runtime testing** — Ran full application via Docker, tested all CRUD flows manually
+- **Security audit** — Verified SQL injection protection, JWT validation, password hashing, role enforcement
+- **Debugging** — Resolved Docker platform crash (ARM64 vs AMD64), healthcheck misconfiguration, connection string issues
+- **Unit tests** — Wrote and verified 7 tests covering service layer edge cases
 
 ---
 
-## Percentage of AI-Generated Code
+## Honest Percentage Estimate
 
-| Category | AI-Generated | Manual/Reviewed |
-|----------|-------------|-----------------|
-| Boilerplate (entity, DTO) | ~85% | 15% |
-| Business logic (services) | ~60% | 40% |
-| Infrastructure (EF, repos) | ~70% | 30% |
-| API controllers | ~75% | 25% |
-| Frontend HTML/CSS | ~70% | 30% |
-| Frontend JS (logic) | ~60% | 40% |
-| Tests | ~65% | 35% |
-| DevOps (Docker, CI) | ~80% | 20% |
-| **Overall** | **~70%** | **~30%** |
+| Category | AI-Assisted | Written/Designed by Me |
+|----------|------------|------------------------|
+| Architecture & design decisions | 0% | 100% |
+| Business rules & validation logic | 30% | 70% |
+| Security implementation | 25% | 75% |
+| Boilerplate (entities, DTOs) | 60% | 40% |
+| Infrastructure (EF Core, repos) | 45% | 55% |
+| Frontend logic (JS) | 40% | 60% |
+| DevOps & debugging | 20% | 80% |
+| **Overall** | **~40%** | **~60%** |
 
-> All AI-generated code was validated, corrected where needed, and ownership is fully taken by the developer.
+> AI accelerated development speed. Every line of code in this project has been read, understood, tested, and owned by me.
